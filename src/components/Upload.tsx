@@ -1,14 +1,8 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { Camera, Image, Zap, Home, Trophy, Users } from 'lucide-react';
 import { supabase } from '../supabase';
+import { Camera, Image, Zap } from 'lucide-react';
 
 type Phase = 'idle' | 'preview' | 'analyzing' | 'result';
-type ActiveTab = 'home' | 'capture' | 'friends' | 'rewards';
-
-interface UploadProps {
-    onNavigate: (tab: ActiveTab) => void;
-    activeTab: ActiveTab;
-}
 
 interface Particle {
     id: number;
@@ -92,11 +86,13 @@ function safeExt(file: File): string {
     return nameParts.length > 1 ? nameParts.pop()! : 'jpg';
 }
 
-export default function Upload({ onNavigate, activeTab }: UploadProps) {
+export default function Upload() {
     const [phase, setPhase] = useState<Phase>('idle');
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [storedFile, setStoredFile] = useState<File | null>(null);
     const [points, setPoints] = useState(0);
+    const [unlockedBadge, setUnlockedBadge] = useState<string | null>(null);
+    const [schoolMilestone, setSchoolMilestone] = useState<string | null>(null);
     const [particles, setParticles] = useState<Particle[]>([]);
     const [flashOn, setFlashOn] = useState(false);           // true = torch / screen ON
     const [torchAvail, setTorchAvail] = useState<boolean | null>(null); // null = not yet tried
@@ -233,21 +229,33 @@ export default function Upload({ onNavigate, activeTab }: UploadProps) {
             // 3️⃣  Random points (AI will override this)
             const earned = Math.floor(Math.random() * 10) + 1;
 
-            // 4️⃣  Persist upload record + increment user points
+            // 4️⃣  Persist upload record + process reward
+            let unlockedBadgeVal = null;
+            let schoolMilestoneVal = null;
+
             if (userId) {
-                await Promise.all([
-                    supabase.from('uploads').insert({
-                        user_id: userId,
-                        storage_path: publicUrl,
-                        public_url: publicUrl,
-                        points_earned: earned,
-                        ai_label: null, // filled by Gemini later
-                    }),
-                    supabase.rpc('increment_points', { uid: userId, delta: earned }),
-                ]);
+                await supabase.from('uploads').insert({
+                    user_id: userId,
+                    storage_path: publicUrl,
+                    public_url: publicUrl,
+                    points_earned: earned,
+                    ai_label: null, // filled by Gemini later
+                });
+
+                const { data, error } = await supabase.rpc('process_upload_reward', {
+                    uid: userId,
+                    earned: earned
+                });
+
+                if (!error && data) {
+                    unlockedBadgeVal = data.badgeUnlocked;
+                    schoolMilestoneVal = data.schoolMilestone;
+                }
             }
 
             setPoints(earned);
+            setUnlockedBadge(unlockedBadgeVal);
+            setSchoolMilestone(schoolMilestoneVal);
             setParticles(generateParticles(30));
             setPhase('result');
         } catch (err) {
@@ -271,6 +279,8 @@ export default function Upload({ onNavigate, activeTab }: UploadProps) {
         setPreviewUrl(null);
         setStoredFile(null);
         setPoints(0);
+        setUnlockedBadge(null);
+        setSchoolMilestone(null);
         setParticles([]);
         setUploadError('');
     };
@@ -398,7 +408,17 @@ export default function Upload({ onNavigate, activeTab }: UploadProps) {
             {phase === 'result' && (
                 <div className="result-actions">
                     <div className="result-msg">Super Work! 🌟 You earned <strong>{points} Green Points!</strong></div>
-                    <button className="analyze-cta-btn retry-btn" onClick={handleRetry}>
+                    {unlockedBadge && (
+                        <div className="badge-unlock-msg" style={{ background: '#f9ca24', color: '#2d3436', padding: '6px 14px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 700, marginTop: '4px', animation: 'pointsPop 0.5s ease' }}>
+                            New Badge Unlocked: {unlockedBadge} 🎉
+                        </div>
+                    )}
+                    {schoolMilestone && (
+                        <div className="school-milestone-msg" style={{ background: '#4DA6FF', color: 'white', padding: '6px 14px', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 700, marginTop: '4px', animation: 'pointsPop 0.6s ease' }}>
+                            School Milestone: {schoolMilestone} 🏫
+                        </div>
+                    )}
+                    <button className="analyze-cta-btn retry-btn" style={{ marginTop: '8px' }} onClick={handleRetry}>
                         📸 Upload Another
                     </button>
                 </div>
@@ -421,25 +441,6 @@ export default function Upload({ onNavigate, activeTab }: UploadProps) {
                 onChange={handleCameraFileChange}
             />
 
-            {/* Bottom Navigation */}
-            <nav className="bottom-nav">
-                <button className={`bottom-nav-item ${activeTab === 'home' ? 'active' : ''}`}
-                    onClick={() => onNavigate('home')}>
-                    <Home size={24} /><span>Home</span>
-                </button>
-                <button className={`bottom-nav-item ${activeTab === 'capture' ? 'active' : ''}`}
-                    onClick={() => onNavigate('capture')}>
-                    <Camera size={24} /><span>Capture</span>
-                </button>
-                <button className={`bottom-nav-item ${activeTab === 'friends' ? 'active' : ''}`}
-                    onClick={() => onNavigate('friends')}>
-                    <Users size={24} /><span>Friends</span>
-                </button>
-                <button className={`bottom-nav-item ${activeTab === 'rewards' ? 'active' : ''}`}
-                    onClick={() => onNavigate('rewards')}>
-                    <Trophy size={24} /><span>Rewards</span>
-                </button>
-            </nav>
         </div>
     );
 }

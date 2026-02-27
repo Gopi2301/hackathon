@@ -5,15 +5,15 @@ import { usePWAInstall } from '../hooks/usePWAInstall';
 
 export default function Login() {
   const [name, setName] = useState('');
-  const [studentClass, setStudentClass] = useState('');
+  const [rollNo, setRollNo] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const { isInstallable, installPWA } = usePWAInstall();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !studentClass) {
-      setError('Please provide both name and class.');
+    if (!name.trim() || !rollNo.trim()) {
+      setError('Please provide both name and roll no.');
       return;
     }
 
@@ -34,7 +34,7 @@ export default function Login() {
         .upsert({
           id: user.id,
           name: name.trim(),
-          class: studentClass,
+          roll_no: rollNo.trim(),
           points: 0,
         });
 
@@ -101,20 +101,17 @@ export default function Login() {
 
         <div className="input-pill-group">
           <GraduationCap className="input-icon" size={20} />
-          <label className="input-pill-label">Class</label>
-          <select
-            id="class"
-            className="input-pill select-pill"
-            value={studentClass}
-            onChange={(e) => setStudentClass(e.target.value)}
+          <label className="input-pill-label">Roll No.</label>
+          <input
+            id="rollNo"
+            type="text"
+            className="input-pill"
+            placeholder="Enter your roll no."
+            value={rollNo}
+            onChange={(e) => setRollNo(e.target.value)}
             disabled={loading}
             required
-          >
-            <option value="" disabled>Select your class</option>
-            {['6A', '6B', '7A', '7B', '8A', '8B', '9A', '9B', '10A', '10B'].map(c => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
+          />
         </div>
 
         <button

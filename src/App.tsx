@@ -5,21 +5,9 @@ import { supabase } from './supabase';
 import Login from './components/Login';
 import Upload from './components/Upload';
 import PWABadge from './components/PWABadge';
+import Leaderboard from './components/Leaderboard';
 
-type ActiveTab = 'home' | 'capture' | 'friends' | 'rewards';
-
-function MainApp() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('capture');
-
-  const handleNavigate = (tab: ActiveTab) => {
-    setActiveTab(tab);
-    // Other tabs are placeholders for now
-  };
-
-  return (
-    <Upload onNavigate={handleNavigate} activeTab={activeTab} />
-  );
-}
+import Layout from './components/Layout';
 
 function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -58,7 +46,14 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
-        <Route path="/" element={user ? <MainApp /> : <Navigate to="/login" />} />
+
+        <Route path="/" element={user ? <Layout /> : <Navigate to="/login" />}>
+          <Route index element={<Upload />} />
+          <Route path="leaderboard" element={<Leaderboard />} />
+          <Route path="initiatives" element={<div style={{ padding: '2rem', textAlign: 'center' }}>Initiatives Coming Soon 🌳</div>} />
+          <Route path="rewards" element={<div style={{ padding: '2rem', textAlign: 'center' }}>Rewards Coming Soon 🎁</div>} />
+          <Route path="profile" element={<div style={{ padding: '2rem', textAlign: 'center' }}>Profile Coming Soon 👤</div>} />
+        </Route>
       </Routes>
       <PWABadge />
     </BrowserRouter>
