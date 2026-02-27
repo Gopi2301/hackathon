@@ -1,0 +1,47 @@
+.PWA-Badge {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    margin: 16px;
+    padding: 12px;
+    border: 1px solid #8885;
+    border-radius: 4px;
+    z-index: 1000;
+    text-align: left;
+    box-shadow: 3px 4px 5px 0 #8885;
+    background-color: white;
+}
+
+.PWA-Toast {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.PWA-Message {
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.PWA-Buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.PWA-Toast-Button {
+    border: 1px solid #8885;
+    outline: none;
+    margin-right: 5px;
+    border-radius: 2px;
+    padding: 3px 10px;
+    cursor: pointer;
+    background-color: var(--primary, #6ab04c);
+    color: white;
+}
+
+@media (max-width: 480px) {
+    .PWA-Badge {
+        left: 0;
+        margin: 10px;
+    }
+}

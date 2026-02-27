@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { type User, type Session, type AuthChangeEvent } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import Login from './components/Login';
+import PWABadge from './components/PWABadge';
 
 // Placeholder standard app layout
 function Dashboard() {
@@ -45,6 +46,7 @@ function App() {
         <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
         <Route path="/" element={user ? <Dashboard /> : <Navigate to="/login" />} />
       </Routes>
+      <PWABadge />
     </BrowserRouter>
   );
 }
