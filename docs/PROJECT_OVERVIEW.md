@@ -43,9 +43,9 @@ Tech Preferences (but can be flexible):
 
 Frontend: React
 
-Backend: Firebase (use MCP)
+Backend: Firebase (Project: clean-green-hackathon-26, use MCP)
 
-Storage: Firebase storage
+Storage: Firebase storage (Project: clean-green-hackathon-26)
 
 AI: Use simple mock logic OR OpenAI Vision API (optional)
 

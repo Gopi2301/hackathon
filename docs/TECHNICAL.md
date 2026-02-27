@@ -5,7 +5,7 @@
 *   **PWA:** `vite-plugin-pwa` for offline support, manifest, and service worker.
 *   **State Management:** React Context API for user points and global "Tree Growth" state.
 *   **AI Integration:** Client-side Google Generative AI SDK (Gemini 1.5 Flash).
-*   **Storage:** `localStorage` for prototype persistence (User Profile, Points, History).
+*   **Storage:** `localStorage` for prototype persistence (User Profile, Points, History) initially, migrating to Firebase Firestore (`clean-green-hackathon-26`).
 
 ## 📱 PWA Features
 *   **Mobile-First:** Responsive design targeting 360px - 450px width.
